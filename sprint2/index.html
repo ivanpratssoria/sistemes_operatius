@@ -807,7 +807,7 @@ lsblk -f /dev/sdc</code></pre>
 
     <p>La captura 1 mostra la preparació del disc; a la captura 2 també es veu la creació de la sala i les dues particions muntades.</p>
 
-    <h3>4.2. Sala 1: Còpia de fitxers amb cp</h3>
+    <h3>4.2. Còpia de fitxers amb cp</h3>
 
     <p>
         Hem realitzat una còpia completa de la carpeta sala amb
@@ -829,11 +829,11 @@ ls ~/sala
 cp -a /mnt/copies/sala_cp/expedients ~/sala/
 cat ~/sala/expedients/clau1.txt</code></pre>
 
-    <p><strong>Clau de la sala 1: UNA</strong></p>
+    <p><strong>Clau 1: UNA</strong></p>
 
     <img src="../img/cap2.png" alt="Creació de la sala, muntatge de les particions i recuperació dels expedients amb cp" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
 
-    <h3>4.3. Sala 2: Còpies amb rsync</h3>
+    <h3>4.3. Còpies amb rsync</h3>
 
     <p>
         En aquesta sala hem utilitzat rsync per sincronitzar els
@@ -867,11 +867,11 @@ cat ~/sala/fotos/clau2.txt</code></pre>
 rsync -av --delete --backup --backup-dir=/mnt/copies/esborrats ~/sala/ /mnt/copies/sala_rsync/
 ls -R /mnt/copies/esborrats</code></pre>
 
-    <p><strong>Clau de la sala 2: CÒPIA</strong></p>
+    <p><strong>Clau 2: CÒPIA</strong></p>
 
     <img src="../img/cap3.png" alt="Sincronització i recuperació de fitxers amb rsync" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
 
-    <h3>4.4. Sala 3: Imatge de disc amb dd</h3>
+    <h3>4.4. Imatge de disc amb dd</h3>
 
     <p>
         En aquesta sala hem creat una imatge completa de la partició
@@ -909,11 +909,11 @@ sudo dd if=/mnt/copies/caixa.img of=/dev/sdc2 bs=1M status=progress
 sudo mount /mnt/caixa
 cat /mnt/caixa/clau3.txt</code></pre>
 
-    <p><strong>Clau de la sala 3: SENSE</strong></p>
+    <p><strong>Clau 3: SENSE</strong></p>
 
     <img src="../img/cap4.png" alt="Creació, verificació i restauració de la imatge de disc" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
 
-    <h3>4.5. Sala 4: Còpies de seguretat amb Déjà Dup</h3>
+    <h3>4.5. Còpies de seguretat amb Déjà Dup</h3>
 
     <p>
         En aquesta sala hem utilitzat Déjà Dup, una aplicació
@@ -966,11 +966,11 @@ cat ~/sala/notes/clau4.txt</code></pre>
         i la quarta clau recuperada al terminal.
     </p>
 
-    <p><strong>Clau de la sala 4: PROVAR</strong></p>
+    <p><strong>Clau 4: PROVAR</strong></p>
 
     <img src="../img/cap5.png" alt="Dues còpies de seguretat amb Déjà Dup i recuperació de la quarta clau" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
 
-    <h3>4.6. Sala 5: Automatització de còpies amb cron</h3>
+    <h3>4.6. Automatització de còpies amb cron</h3>
 
     <p>
         En aquesta sala hem utilitzat cron per programar
@@ -1043,11 +1043,11 @@ cat ~/copies.log</code></pre>
     <pre><code>cat ~/copies.log
 crontab -l</code></pre>
 
-    <p><strong>Clau de la sala 5: NO</strong></p>
+    <p><strong>Clau 5: NO</strong></p>
 
     <img src="../img/cap6.png" alt="Execució automàtica i configuració definitiva de cron" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
 
-    <h3>4.7. Sala 6: Automatització amb anacron</h3>
+    <h3>4.7. Automatització amb anacron</h3>
 
     <p>
         En l'última sala hem utilitzat anacron, que permet executar
@@ -1121,7 +1121,7 @@ sudo cat /var/spool/anacron/cron.daily</code></pre>
         i la sisena clau. La data de l'última execució era 20261128.
     </p>
 
-    <p><strong>Clau de la sala 6: SERVEIX</strong></p>
+    <p><strong>Clau 6: SERVEIX</strong></p>
 
     <h3>4.8. Frase secreta final</h3>
 
