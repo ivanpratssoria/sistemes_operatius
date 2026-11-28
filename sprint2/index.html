@@ -643,7 +643,7 @@ strings -e S disc.img | grep pizza</code></pre>
 sudo tune2fs -l /dev/sdb1 | grep "Block size"</code></pre>
       <img src="../img/ca2.png" alt="Captura 2: blocs ext4 de 2048 bytes">
 
-      <h3>3.2. Nivell 0 — Creació de la segona partició</h3>
+      <h3>3.2. Creació de la segona partició</h3>
       <p>He comprovat les particions del disc. La primera partició, <code>/dev/sdb1</code>, tenia 1 GiB i estava formatada en ext4 amb blocs de 2048 bytes. He utilitzat la meitat lliure per crear una segona partició sense eliminar la primera.</p>
       <pre><code>sudo fdisk -l /dev/sdb
 sudo fdisk /dev/sdb</code></pre>
@@ -652,7 +652,7 @@ sudo fdisk /dev/sdb</code></pre>
       <p>He comprovat que sdb1 ocupa els sectors 2048 a 2099199 i que sdb2 ocupa els sectors 2099200 a 4194303, amb una mida de 1023 MiB. La taula de particions és MBR (dos).</p>
       <img src="../img/ca3.png" alt="Captura 3: les dues particions del disc">
 
-      <h3>3.3. Nivell 1 — Format NTFS amb clústers de 64 KiB</h3>
+      <h3>3.3. Format NTFS amb clústers de 64 KiB</h3>
       <p>He instal·lat o comprovat el paquet ntfs-3g i he formatat només la segona partició amb l'etiqueta radiologia.</p>
       <pre><code>sudo apt install ntfs-3g
 sudo mkfs.ntfs -f -c 65536 -L radiologia /dev/sdb2
@@ -660,7 +660,7 @@ lsblk -f /dev/sdb</code></pre>
       <p>L'opció -f fa un format ràpid, -c indica la mida del clúster i -L assigna l'etiqueta. El format ha acabat correctament. L'avís indica que la compressió NTFS no està disponible amb clústers superiors a 4096 bytes. He comprovat que sdb1 continua sent ext4 i sdb2 és NTFS amb l'UUID <code>072C864072E63741</code>.</p>
       <img src="../img/ca4.png" alt="Captura 4: format NTFS i comprovació amb lsblk">
 
-      <h3>3.4. Nivell 2 — Muntatge manual i comprovació</h3>
+      <h3>3.4. Muntatge manual i comprovació</h3>
       <p>He creat el punt de muntatge i he comprovat que el meu identificador d'usuari és 1000. He muntat la partició amb ntfs-3g i les opcions uid i gid perquè el meu usuari puga escriure-hi.</p>
       <pre><code>sudo mkdir -p /var/particio2
 id -u
@@ -670,7 +670,7 @@ df -hT /var/particio2</code></pre>
       <p>He comprovat que la mida del clúster és de 65536 bytes i que la partició està muntada a /var/particio2. Apareix com a fuseblk perquè ntfs-3g utilitza FUSE. Té 1023 MiB de capacitat i aproximadament 1017 MiB disponibles.</p>
       <img src="../img/ca5.png" alt="Captura 5: muntatge i clúster de 65536 bytes">
 
-      <h3>3.5. Nivell 3 — Muntatge definitiu amb fstab</h3>
+      <h3>3.5. Muntatge definitiu amb fstab</h3>
       <p>He consultat l'UUID de la partició, he fet una còpia de seguretat de fstab i he editat el fitxer per configurar el muntatge automàtic.</p>
       <pre><code>sudo blkid /dev/sdb2
 sudo cp /etc/fstab /etc/fstab.copia
@@ -688,7 +688,7 @@ df -hT /var/particio1 /var/particio2</code></pre>
       <p>La comprovació ha mostrat 0 errors de sintaxi, 0 errors i 3 avisos. Dos són els avisos habituals de ntfs-3g i l'altre correspon a /swap.img. Les dues particions apareixen muntades correctament.</p>
       <img src="../img/ca6.png" alt="Captura 6: verificació de fstab i muntatge de les dues particions">
 
-      <h3>3.6. Nivell 4 — Reinici i prova del fitxer</h3>
+      <h3>3.6. Reinici i prova del fitxer</h3>
       <p>He comprovat el muntatge de les dues particions i he creat un informe de radiologia de 3000 bytes. La guia demana reiniciar abans de la comprovació amb df.</p>
       <pre><code>sudo reboot</code></pre>
       <pre><code>df -hT /var/particio1 /var/particio2
