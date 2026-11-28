@@ -53,6 +53,7 @@
           <td>3</td>
           <td><a href="#apartat3">Particions</a></td>
         </tr>
+        <li><a href="#apartat4">Còpies de seguretat i automatització de tasques</a></li>
       </tbody>
     </table>
 
@@ -758,3 +759,433 @@ du -h /var/particio1/informe.txt /var/particio2/informe.txt</code></pre>
 
 </body>
 </html>
+<section id="copies">
+
+    <h2>4. Còpies de seguretat i automatització de tasques</h2>
+
+    <p>
+        En aquesta pràctica hem realitzat un escape room a Ubuntu
+        per aprendre diferents mètodes de còpies de seguretat,
+        restauració de fitxers i automatització de tasques.
+        L'objectiu és recuperar sis claus per descobrir la frase final.
+    </p>
+
+    <h3>4.1. Nivell 0: Preparació de l'arxiu</h3>
+
+    <p>
+        Primer hem creat una instantània de seguretat de la màquina
+        virtual i hem afegit un nou disc virtual d'1 GB, identificat
+        com a /dev/sdc, sense modificar els discos anteriors.
+    </p>
+
+    <p>Amb fdisk hem creat dues particions primàries:</p>
+
+    <ul>
+        <li>/dev/sdc1: 800 MiB, destinada a les còpies de seguretat.</li>
+        <li>/dev/sdc2: 223 MiB, destinada a la caixa forta.</li>
+    </ul>
+
+    <p>
+        Hem formatat les dues particions amb el sistema de fitxers ext4.
+    </p>
+
+    <pre><code>sudo mkfs.ext4 -L copies /dev/sdc1
+sudo mkfs.ext4 -L caixa /dev/sdc2
+sudo mkdir -p /mnt/copies /mnt/caixa</code></pre>
+
+    <p>
+        Hem configurat el fitxer /etc/fstab perquè les particions
+        es muntin automàticament quan s'iniciï Ubuntu.
+        Per a la primera partició hem utilitzat l'UUID i per a
+        la segona hem utilitzat l'etiqueta caixa.
+    </p>
+
+    <pre><code>UUID=5609bc88-e905-4e6d-adc3-0e6f2f41bc5b /mnt/copies ext4 defaults,nofail 0 2
+LABEL=caixa /mnt/caixa ext4 defaults,nofail 0 2</code></pre>
+
+    <p>
+        Hem aplicat els canvis i hem donat permisos al nostre usuari
+        sobre la carpeta de còpies de seguretat.
+    </p>
+
+    <pre><code>sudo systemctl daemon-reload
+sudo mount -a
+sudo chown $USER: /mnt/copies</code></pre>
+
+    <p>
+        Finalment, hem creat els scripts crea_sala.sh i desastre.sh.
+        El primer prepara els fitxers de l'escape room i el segon
+        simula diferents pèrdues de dades.
+    </p>
+
+    <pre><code>mkdir -p ~/escape
+cd ~/escape
+nano crea_sala.sh
+nano desastre.sh
+chmod +x crea_sala.sh desastre.sh
+./crea_sala.sh
+lsblk -f /dev/sdc</code></pre>
+
+    <img src="../img/cap1.png" alt="Preparació i formatatge del disc" width="100%">
+
+    <h3>4.2. Sala 1: Còpia de fitxers amb cp</h3>
+
+    <p>
+        Hem realitzat una còpia completa de la carpeta sala amb
+        l'ordre cp -a. Aquesta opció permet copiar els fitxers
+        i conservar els seus atributs.
+    </p>
+
+    <pre><code>cp -a ~/sala /mnt/copies/sala_cp
+ls /mnt/copies/sala_cp</code></pre>
+
+    <p>
+        Després hem executat el primer desastre, que ha eliminat
+        la carpeta expedients. Hem comprovat que havia desaparegut
+        i l'hem recuperat des de la còpia de seguretat.
+    </p>
+
+    <pre><code>./desastre.sh 1
+ls ~/sala
+cp -a /mnt/copies/sala_cp/expedients ~/sala/
+cat ~/sala/expedients/clau1.txt</code></pre>
+
+    <p><strong>Clau de la sala 1: UNA</strong></p>
+
+    <img src="../img/cap2.png" alt="Creació de la sala, muntatge de les particions i recuperació dels expedients amb cp" width="100%">
+
+    <h3>4.3. Sala 2: Còpies amb rsync</h3>
+
+    <p>
+        En aquesta sala hem utilitzat rsync per sincronitzar els
+        fitxers. Hem comprovat que, després de la primera còpia,
+        només es transfereixen els fitxers nous o modificats.
+    </p>
+
+    <pre><code>rsync -av ~/sala/ /mnt/copies/sala_rsync/
+rsync -av ~/sala/ /mnt/copies/sala_rsync/
+echo "Nova cita" &gt; ~/sala/notes/cita.txt
+rsync -av ~/sala/ /mnt/copies/sala_rsync/</code></pre>
+
+    <p>
+        Hem executat el segon desastre, que ha eliminat el fitxer
+        clau2.txt. Amb l'opció --dry-run hem simulat una sincronització
+        amb --delete sense eliminar realment cap fitxer de la còpia.
+    </p>
+
+    <pre><code>./desastre.sh 2
+rsync -av --delete --dry-run ~/sala/ /mnt/copies/sala_rsync/
+rsync -av /mnt/copies/sala_rsync/fotos/clau2.txt ~/sala/fotos/
+cat ~/sala/fotos/clau2.txt</code></pre>
+
+    <p>
+        També hem comprovat que podem conservar els fitxers eliminats
+        utilitzant les opcions --backup i --backup-dir.
+        El fitxer cita.txt ha quedat guardat a la carpeta esborrats.
+    </p>
+
+    <pre><code>rm ~/sala/notes/cita.txt
+rsync -av --delete --backup --backup-dir=/mnt/copies/esborrats ~/sala/ /mnt/copies/sala_rsync/
+ls -R /mnt/copies/esborrats</code></pre>
+
+    <p><strong>Clau de la sala 2: CÒPIA</strong></p>
+
+    <img src="../img/cap3.png" alt="Sincronització i recuperació de fitxers amb rsync" width="100%">
+
+    <h3>4.4. Sala 3: Imatge de disc amb dd</h3>
+
+    <p>
+        En aquesta sala hem creat una imatge completa de la partició
+        /dev/sdc2 amb l'ordre dd. Abans de fer la còpia hem desmuntat
+        la partició per evitar modificacions durant el procés.
+    </p>
+
+    <pre><code>sudo umount /mnt/caixa
+sudo dd if=/dev/sdc2 of=/mnt/copies/caixa.img bs=1M status=progress
+sudo sha256sum /dev/sdc2 /mnt/copies/caixa.img</code></pre>
+
+    <p>
+        Hem comprovat que els dos codis SHA-256 eren idèntics,
+        confirmant que la imatge coincidia amb la partició original.
+        La mida de la imatge era de 223 MiB.
+    </p>
+
+    <p>
+        Després hem executat el tercer desastre, que ha formatat
+        la partició. Hem comprovat que només quedava la carpeta
+        lost+found.
+    </p>
+
+    <pre><code>sudo mount /mnt/caixa
+./desastre.sh 3
+ls /mnt/caixa</code></pre>
+
+    <p>
+        Finalment, hem restaurat la imatge de disc i hem recuperat
+        el fitxer que contenia la tercera clau.
+    </p>
+
+    <pre><code>sudo umount /mnt/caixa
+sudo dd if=/mnt/copies/caixa.img of=/dev/sdc2 bs=1M status=progress
+sudo mount /mnt/caixa
+cat /mnt/caixa/clau3.txt</code></pre>
+
+    <p><strong>Clau de la sala 3: SENSE</strong></p>
+
+    <img src="../img/cap4.png" alt="Creació, verificació i restauració de la imatge de disc" width="100%">
+
+    <h3>4.5. Sala 4: Còpies de seguretat amb Déjà Dup</h3>
+
+    <p>
+        En aquesta sala hem utilitzat Déjà Dup, una aplicació
+        gràfica que permet realitzar i restaurar còpies de seguretat.
+        Hem instal·lat la versió 50.0.
+    </p>
+
+    <pre><code>sudo apt install deja-dup
+mkdir -p /mnt/copies/dejadup
+deja-dup</code></pre>
+
+    <p>
+        Hem configurat l'aplicació amb els següents paràmetres:
+    </p>
+
+    <ul>
+        <li>Carpeta d'origen: /home/ivan/sala.</li>
+        <li>Ubicació d'emmagatzematge: carpeta local.</li>
+        <li>Destinació: /mnt/copies/dejadup.</li>
+    </ul>
+
+    <p>
+        Hem realitzat una primera còpia de seguretat i després
+        hem creat un fitxer nou.
+    </p>
+
+    <pre><code>echo "Fitxer de la segona còpia" &gt; ~/sala/notes/segona.txt</code></pre>
+
+    <p>
+        Hem tornat a Déjà Dup i hem realitzat una segona còpia.
+        A continuació, hem executat el quart desastre, que ha
+        eliminat el fitxer clau4.txt.
+    </p>
+
+    <pre><code>./desastre.sh 4</code></pre>
+
+    <p>
+        Mitjançant l'opció Examinar respaldos de Déjà Dup hem
+        seleccionat la còpia més recent i hem localitzat el fitxer
+        clau4.txt. Amb el gestor de fitxers Nautilus l'hem copiat
+        a la seva carpeta original.
+    </p>
+
+    <pre><code>nautilus /home/ivan/sala/notes/
+cat ~/sala/notes/clau4.txt</code></pre>
+
+    <p>
+        A la captura podem observar les dues còpies de seguretat
+        realitzades, els fitxers disponibles dins de la còpia
+        i la quarta clau recuperada al terminal.
+    </p>
+
+    <p><strong>Clau de la sala 4: PROVAR</strong></p>
+
+    <img src="../img/cap5.png" alt="Dues còpies de seguretat amb Déjà Dup i recuperació de la quarta clau" width="100%">
+
+    <h3>4.6. Sala 5: Automatització de còpies amb cron</h3>
+
+    <p>
+        En aquesta sala hem utilitzat cron per programar
+        còpies de seguretat automàtiques. Hem creat un script
+        anomenat copia_nit.sh que sincronitza els fitxers amb
+        rsync i registra la data i l'hora de cada execució
+        al fitxer copies.log.
+    </p>
+
+    <pre><code>sudo apt install cron
+cd ~/escape
+nano copia_nit.sh</code></pre>
+
+    <p>Contingut de l'script copia_nit.sh:</p>
+
+    <pre><code>#!/bin/bash
+# Còpia de la sala amb rsync, pensada per a cron
+/usr/bin/rsync -a --delete --backup --backup-dir=/mnt/copies/esborrats ~/sala/ /mnt/copies/sala_rsync/
+echo "$(date '+%F %T') còpia feta" &gt;&gt; ~/copies.log
+# La clau només surt quan el fa cron, sense cap terminal
+if [ ! -t 1 ]; then
+   echo "Clau de la sala 5 · $(echo Tk8= | base64 -d)" &gt;&gt; ~/copies.log
+fi</code></pre>
+
+    <p>
+        Hem donat permisos d'execució a l'script i hem comprovat
+        el seu funcionament manualment.
+    </p>
+
+    <pre><code>chmod +x copia_nit.sh
+./copia_nit.sh
+cat ~/copies.log</code></pre>
+
+    <p>
+        Inicialment hem configurat cron perquè executi l'script
+        cada minut i així comprovar el seu funcionament.
+    </p>
+
+    <pre><code>crontab -e</code></pre>
+
+    <pre><code>* * * * * /home/ivan/escape/copia_nit.sh</code></pre>
+
+    <p>
+        Hem comprovat que el servei cron estava actiu i hem
+        esperat dos minuts perquè s'executés automàticament.
+    </p>
+
+    <pre><code>systemctl is-active cron
+sleep 120
+cat ~/copies.log</code></pre>
+
+    <p>
+        Després d'esperar, hem comprovat que cron havia executat
+        automàticament l'script i havia escrit la cinquena clau
+        al registre.
+    </p>
+
+    <p>
+        Finalment, hem modificat la configuració perquè la còpia
+        de seguretat es realitzi cada dia a les dues de la matinada.
+    </p>
+
+    <pre><code>0 2 * * * /home/ivan/escape/copia_nit.sh</code></pre>
+
+    <p>
+        Hem verificat les execucions automàtiques i la configuració
+        definitiva amb les següents ordres:
+    </p>
+
+    <pre><code>cat ~/copies.log
+crontab -l</code></pre>
+
+    <p><strong>Clau de la sala 5: NO</strong></p>
+
+    <img src="../img/cap6.png" alt="Execució automàtica i configuració definitiva de cron" width="100%">
+
+    <h3>4.7. Sala 6: Automatització amb anacron</h3>
+
+    <p>
+        En l'última sala hem utilitzat anacron, que permet executar
+        tasques periòdiques pendents encara que l'ordinador hagi
+        estat apagat quan tocava executar-les.
+    </p>
+
+    <p>
+        Hem creat un script anomenat informe-sala dins de
+        /etc/cron.daily. Aquest script genera un informe amb
+        la data, el temps de funcionament del sistema, l'espai
+        disponible del disc de còpies i la sisena clau.
+    </p>
+
+    <pre><code>sudo apt install anacron
+sudo nano /etc/cron.daily/informe-sala</code></pre>
+
+    <p>Contingut de l'script informe-sala:</p>
+
+    <pre><code>#!/bin/bash
+# Informe diari de la sala, l'executa anacron
+LOG=/var/log/informe-sala.log
+{
+  echo "===== $(date) ====="
+  uptime -p
+  df -h /mnt/copies
+  echo "Clau de la sala 6 · $(echo U0VSVkVJWA== | base64 -d)"
+} &gt;&gt; "$LOG"</code></pre>
+
+    <p>
+        Hem donat permisos d'execució a l'script i hem comprovat
+        que apareixia a la llista de tasques diàries.
+    </p>
+
+    <pre><code>sudo chmod +x /etc/cron.daily/informe-sala
+run-parts --test /etc/cron.daily</code></pre>
+
+    <p>
+        Hem modificat el fitxer /etc/anacrontab per reduir
+        el retard d'execució de cinc minuts a un minut.
+    </p>
+
+    <pre><code>sudo nano /etc/anacrontab</code></pre>
+
+    <pre><code>1 1 cron.daily run-parts --report /etc/cron.daily</code></pre>
+
+    <p>
+        Hem consultat i eliminat la marca de l'última execució
+        i hem reiniciat Ubuntu per comprovar el funcionament
+        d'anacron.
+    </p>
+
+    <pre><code>sudo cat /var/spool/anacron/cron.daily
+sudo rm /var/spool/anacron/cron.daily
+sudo reboot</code></pre>
+
+    <p>
+        Inicialment l'informe no es generava perquè l'script
+        no apareixia a la llista de run-parts. Hem tornat a
+        donar-li permisos d'execució i hem repetit la prova.
+        Després del reinici, l'informe s'ha generat correctament.
+    </p>
+
+    <pre><code>sleep 120
+cat /var/log/informe-sala.log
+sudo cat /var/spool/anacron/cron.daily</code></pre>
+
+    <p>
+        Hem comprovat que l'informe contenia la informació del
+        sistema, l'espai disponible de la partició de còpies
+        i la sisena clau. La data de l'última execució era 20261128.
+    </p>
+
+    <p><strong>Clau de la sala 6: SERVEIX</strong></p>
+
+    <h3>4.8. Frase secreta final</h3>
+
+    <p>
+        Després de superar les sis sales i recuperar totes les
+        claus, hem obtingut les següents paraules:
+    </p>
+
+    <ul>
+        <li>Sala 1: UNA</li>
+        <li>Sala 2: CÒPIA</li>
+        <li>Sala 3: SENSE</li>
+        <li>Sala 4: PROVAR</li>
+        <li>Sala 5: NO</li>
+        <li>Sala 6: SERVEIX</li>
+    </ul>
+
+    <p>Hem mostrat la frase secreta completa al terminal:</p>
+
+    <pre><code>echo "UNA CÒPIA SENSE PROVAR NO SERVEIX"</code></pre>
+
+    <p><strong>UNA CÒPIA SENSE PROVAR NO SERVEIX</strong></p>
+
+    <img src="../img/cap7.png" alt="Informe d'anacron, data de l'última execució i frase secreta final" width="100%">
+
+    <h3>4.9. Conclusió</h3>
+
+    <p>
+        Amb aquesta pràctica hem après a realitzar còpies de
+        seguretat amb diferents eines d'Ubuntu, recuperar fitxers
+        eliminats, restaurar particions completes i automatitzar
+        tasques amb cron i anacron.
+    </p>
+
+    <p>
+        També hem comprovat que no és suficient tenir una còpia
+        de seguretat, sinó que és necessari verificar que es pot
+        restaurar correctament per evitar la pèrdua de dades.
+    </p>
+
+    <p>
+        Hem superat les sis sales de l'escape room i hem recuperat
+        totes les claus correctament.
+    </p>
+
+</section>
