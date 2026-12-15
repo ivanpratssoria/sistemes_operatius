@@ -56,6 +56,10 @@
           <td>4</td>
           <td><a href="#apartat4">Còpies de seguretat i automatització de tasques</a></td>
         </tr>
+        <tr>
+          <td>5</td>
+          <td><a href="#apartat5">Gestió d’usuaris i grups</a></td>
+        </tr>
       </tbody>
     </table>
 
@@ -1170,6 +1174,232 @@ sudo cat /var/spool/anacron/cron.daily</code></pre>
     <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
 
+    <article class="apartat" id="apartat5">
+
+      <h2>5. Gestió d’usuaris i grups</h2>
+      <p>Hem realitzat un escape room a Ubuntu ambientat en el gimnàs Ritme, amb onze nivells sobre usuaris, grups, permisos i configuració del sistema.</p>
+      <h3>5.1. Preparació de l’entorn</h3>
+      <p>Hem treballat amb Ubuntu a VirtualBox, amb una instantània inicial de seguretat, un usuari amb sudo i el directori <code>/srv/gimnas</code>.</p>
+
+      <h3>5.2. Nivell 1: Creació d’usuaris i grups</h3>
+      <p>Hem creat els usuaris rita, berta i nil i els grups monitors i socis. Amb id hem comprovat que la Rita pertany a monitors i la Berta i el Nil a socis.</p>
+      <pre><code>sudo adduser rita
+sudo adduser berta
+sudo adduser nil
+sudo addgroup monitors
+sudo addgroup socis
+sudo adduser rita monitors
+sudo adduser berta socis
+sudo adduser nil socis
+id rita
+id berta
+id nil</code></pre>
+      <img src="../img/caps1.webp" alt="Captura 1: Creació d’usuaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 1: HO</strong></p>
+
+      <h3>5.3. Nivell 2: Fitxers del sistema</h3>
+      <p>Hem consultat els comptes i grups i hem guardat els grups a llista.txt. /etc/passwd conté les dades dels comptes, /etc/group les dels grups i /etc/shadow els hashes de les contrasenyes, amb permisos restringits.</p>
+      <pre><code>getent passwd rita berta nil
+getent group monitors socis
+getent group monitors socis &gt; ~/llista.txt
+cat ~/llista.txt
+ls -l /etc/passwd /etc/group /etc/shadow</code></pre>
+      <img src="../img/caps2.webp" alt="Captura 2: Fitxers del sistema" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 2: FAIG</strong></p>
+
+      <h3>5.4. Nivell 3: Propietaris i grups</h3>
+      <p>Hem assignat el grup monitors al directori rutines i a les fitxes, conservant cada soci com a propietari de la seua fitxa.</p>
+      <pre><code>ls -l /srv/gimnas
+sudo chgrp monitors /srv/gimnas/rutines
+sudo chown berta:monitors /srv/gimnas/fitxes/berta.txt
+sudo chown nil:monitors /srv/gimnas/fitxes/nil.txt
+ls -ld /srv/gimnas/rutines
+ls -l /srv/gimnas/fitxes</code></pre>
+      <img src="../img/caps3.webp" alt="Captura 3: Propietaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 3: TOT</strong></p>
+
+      <h3>5.5. Nivell 4: Fitxes privades</h3>
+      <p>Amb els permisos 640 el propietari pot llegir i escriure, el grup només llegir i la resta no té accés. La Berta pot modificar la seua fitxa però no llegir la del Nil. La Rita pot llegir la de la Berta però no modificar-la.</p>
+      <pre><code>sudo chmod 640 /srv/gimnas/fitxes/berta.txt /srv/gimnas/fitxes/nil.txt
+ls -l /srv/gimnas/fitxes
+su - berta
+echo &quot;Berta, tres dies per setmana&quot; &gt;&gt; /srv/gimnas/fitxes/berta.txt
+cat /srv/gimnas/fitxes/berta.txt
+cat /srv/gimnas/fitxes/nil.txt
+exit
+su - rita
+cat /srv/gimnas/fitxes/berta.txt
+echo &quot;intent de la Rita&quot; &gt;&gt; /srv/gimnas/fitxes/berta.txt
+exit</code></pre>
+      <img src="../img/caps4.webp" alt="Captura 4: Fitxes privades" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 4: PEL</strong></p>
+
+      <h3>5.6. Nivell 5: Permisos dels directoris</h3>
+      <p>Inicialment la Rita no podia crear fitxers a rutines. Hem afegit escriptura al grup i els permisos han quedat en 775. La Rita ja pot crear dilluns.txt, però la Berta encara no pot crear intrus.txt.</p>
+      <pre><code>su - rita
+touch /srv/gimnas/rutines/dilluns.txt
+exit
+sudo chmod g+w /srv/gimnas/rutines
+ls -ld /srv/gimnas/rutines
+su - rita
+touch /srv/gimnas/rutines/dilluns.txt
+ls -l /srv/gimnas/rutines
+exit
+su - berta
+touch /srv/gimnas/rutines/intrus.txt
+ls /srv/gimnas/rutines
+exit</code></pre>
+      <img src="../img/caps5.webp" alt="Captura 5: Permisos dels directoris" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 5: CRUSH</strong></p>
+
+      <h3>5.7. Nivell 6: El terminal de la Rita</h3>
+      <p>Hem configurat un àlies a .bashrc, un missatge i la variable SALA a .profile i un registre de sortides a .bash_logout. En tornar a iniciar sessió hem comprovat els quatre resultats.</p>
+      <pre><code>su - rita
+ls -a ~
+echo &quot;alias entreno=&#x27;echo Avui toca fer sentadilles&#x27;&quot; &gt;&gt; ~/.bashrc
+source ~/.bashrc
+entreno
+echo &quot;echo Bon dia Rita, toca obrir el gimnas&quot; &gt;&gt; ~/.profile
+echo &quot;export SALA=musculacio&quot; &gt;&gt; ~/.profile
+echo &quot;date &gt;&gt; ~/sortides.txt&quot; &gt;&gt; ~/.bash_logout
+tail -2 ~/.profile
+tail -1 ~/.bash_logout
+exit
+su - rita
+echo $SALA
+entreno
+cat ~/sortides.txt
+exit</code></pre>
+      <img src="../img/caps6.webp" alt="Captura 6: El terminal de la Rita" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 6: BRO</strong></p>
+
+      <h3>5.8. Nivell 7: Plantilles i configuració global</h3>
+      <p>Amb su rita, sense guió, SALA no apareix però entreno funciona. Hem modificat /etc/skel per als nous usuaris i /etc/profile.d per definir GIMNAS globalment. La Berta rep GIMNAS però no els nous fitxers ni l’àlies perquè el seu compte ja existia.</p>
+      <pre><code>su rita
+echo $SALA
+entreno
+exit
+ls -a /etc/skel
+echo &quot;Benvingut o benvinguda al gimnàs Ritme&quot; | sudo tee /etc/skel/benvinguda.txt
+echo &quot;alias horari=&#x27;echo Obrim de 7 a 22&#x27;&quot; | sudo tee -a /etc/skel/.bashrc
+echo &quot;export GIMNAS=/srv/gimnas&quot; | sudo tee /etc/profile.d/gimnas.sh
+ls -a /etc/skel
+su - berta
+echo $GIMNAS
+ls ~
+horari
+exit</code></pre>
+      <img src="../img/caps7.webp" alt="Captura 7: Plantilles i configuració global" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 7: I</strong></p>
+
+      <h3>5.9. Nivell 8: Altes amb un script</h3>
+      <p>Hem creat altes.sh per donar d’alta pol i duna amb directori personal, Bash, grups socis i prova i comentari Setmana de prova. Hem assignat les contrasenyes de laboratori amb chpasswd. El Pol rep la plantilla i la variable global. El Bru es crea sense contrasenya i passwd -S mostra L.</p>
+      <pre><code>#!/bin/bash
+# Altes de la setmana de prova
+groupadd prova
+useradd -m -s /bin/bash -G socis,prova -c &quot;Setmana de prova&quot; pol
+useradd -m -s /bin/bash -G socis,prova -c &quot;Setmana de prova&quot; duna
+# Assignació de contrasenyes amb chpasswd
+
+# Comprovacions després de crear el script
+sudo bash ~/altes.sh
+id pol
+id duna
+getent passwd pol duna
+su - pol
+ls
+cat benvinguda.txt
+horari
+echo $GIMNAS
+exit
+sudo useradd -m -s /bin/bash -G socis,prova bru
+id bru
+sudo passwd -S bru</code></pre>
+      <img src="../img/caps8.webp" alt="Captura 8: Altes amb un script" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 8: NO</strong></p>
+
+      <h3>5.10. Nivell 9: La Berta passa a ser monitora</h3>
+      <p>Hem afegit la Berta a monitors, eliminat la seua pertinença a socis, canviat el grup principal i eliminat el grup personal berta. Amb chmod 700 hem protegit el seu directori personal. Ara pot crear rutines i llegir la fitxa del Nil. També hem tret la Duna del grup prova.</p>
+      <pre><code>id berta
+sudo usermod -aG monitors berta
+id berta
+sudo gpasswd -d berta socis
+id berta
+sudo usermod -g monitors berta
+id berta
+getent group berta
+sudo groupdel berta
+ls -ld /home/berta
+sudo chmod 700 /home/berta
+ls -ld /home/berta
+su - berta
+touch /srv/gimnas/rutines/dimarts.txt
+ls -l /srv/gimnas/rutines
+wc -l /srv/gimnas/fitxes/nil.txt
+exit
+sudo gpasswd -d duna prova
+id duna</code></pre>
+      <img src="../img/caps9.webp" alt="Captura 9: La Berta passa a ser monitora" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 9: LI</strong></p>
+
+      <h3>5.11. Nivell 10: Canvi de nom del Nil</h3>
+      <p>Hem canviat nil per nilprat, conservant l’UID 1003. Hem traslladat el directori personal, canviat el grup principal de nom, actualitzat el nom complet i reanomenat la fitxa. Linux conserva la propietat perquè utilitza l’UID.</p>
+      <pre><code>id nil
+ls -l /srv/gimnas/fitxes
+sudo usermod -l nilprat nil
+id nilprat
+id nil
+getent passwd nilprat
+sudo usermod -d /home/nilprat -m nilprat
+ls /home
+sudo groupmod -n nilprat nil
+id nilprat
+sudo usermod -c &quot;Nil Prat&quot; nilprat
+getent passwd nilprat
+ls -l /srv/gimnas/fitxes
+sudo mv /srv/gimnas/fitxes/nil.txt /srv/gimnas/fitxes/nilprat.txt
+su - nilprat
+pwd
+exit
+id nilprat
+getent passwd nilprat
+ls -l /srv/gimnas/fitxes</code></pre>
+      <img src="../img/caps10.webp" alt="Captura 10: Canvi de nom del Nil" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p><strong>Clau 10: DIGUIS</strong></p>
+
+      <h3>5.12. Nivell 11: Bloquejos i baixes</h3>
+      <p>Hem bloquejat la contrasenya del Pol i guardat l’estat L a bloqueig.txt. L’inici de sessió falla fins que desbloquegem la contrasenya, que torna a l’estat P. Hem eliminat el Bru sense eliminar inicialment el seu directori personal.</p>
+      <pre><code>sudo passwd -S pol
+sudo usermod -L pol
+sudo passwd -S pol
+sudo passwd -S pol &gt; ~/bloqueig.txt
+su - pol
+sudo usermod -U pol
+sudo passwd -S pol
+sudo userdel bru
+ls -l /home</code></pre>
+      <img src="../img/caps11.webp" alt="Captura 11: Bloquejos i baixes" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p>Hem eliminat manualment el directori del Bru, el compte i directori de la Duna amb userdel -r i el grup prova. L’avís sobre el correu local de la Duna no ha impedit eliminar el seu directori.</p>
+      <pre><code>sudo rm -r /home/bru
+sudo userdel -r duna
+ls /home
+getent group prova
+sudo groupdel prova
+getent group prova
+sudo bash ~/porta.sh 11</code></pre>
+      <p><strong>Clau 11: RES</strong></p>
+
+      <h3>5.13. Porta final</h3>
+      <pre><code>sudo bash ~/porta.sh final</code></pre>
+      <p>Hem obtingut les onze claus en ordre. Inicialment ha aparegut un error de base64; després de corregir la variable M3 de l'script, hem tornat a executar la porta final i s'ha mostrat el missatge de l'última missió.</p>
+      <p><strong>HO FAIG TOT PEL CRUSH BRO I NO LI DIGUIS RES</strong></p>
+      <img src="../img/caps12.webp" alt="Captura 12: les onze claus, usuari, màquina, data i missió final" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <p>L'última missió demana enviar la captura final per correu, amb les onze claus separades per espais com a assumpte i el nostre nom al cos del missatge.</p>
+      <h3>5.14. Conclusions</h3>
+      <p>Hem après a crear, modificar, bloquejar i eliminar usuaris i grups, gestionar permisos i propietaris, configurar Bash i les plantilles dels nous usuaris i automatitzar les altes. Hem superat els onze nivells i obtingut totes les claus.</p>
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
   </section>
 </main>
 
@@ -1199,3 +1429,6 @@ sudo cat /var/spool/anacron/cron.daily</code></pre>
 
 </body>
 </html>
+
+
+
