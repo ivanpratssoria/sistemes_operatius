@@ -1194,7 +1194,7 @@ sudo adduser nil socis
 id rita
 id berta
 id nil</code></pre>
-      <img src="../img/caps1.webp" alt="Captura 1: Creació d’usuaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps1.png" alt="Captura 1: Creació d’usuaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 1: HO</strong></p>
 
       <h3>5.3. Nivell 2: Fitxers del sistema</h3>
@@ -1204,7 +1204,7 @@ getent group monitors socis
 getent group monitors socis &gt; ~/llista.txt
 cat ~/llista.txt
 ls -l /etc/passwd /etc/group /etc/shadow</code></pre>
-      <img src="../img/caps2.webp" alt="Captura 2: Fitxers del sistema" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps2.png" alt="Captura 2: Fitxers del sistema" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 2: FAIG</strong></p>
 
       <h3>5.4. Nivell 3: Propietaris i grups</h3>
@@ -1215,7 +1215,7 @@ sudo chown berta:monitors /srv/gimnas/fitxes/berta.txt
 sudo chown nil:monitors /srv/gimnas/fitxes/nil.txt
 ls -ld /srv/gimnas/rutines
 ls -l /srv/gimnas/fitxes</code></pre>
-      <img src="../img/caps3.webp" alt="Captura 3: Propietaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps3.png" alt="Captura 3: Propietaris i grups" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 3: TOT</strong></p>
 
       <h3>5.5. Nivell 4: Fitxes privades</h3>
@@ -1231,7 +1231,7 @@ su - rita
 cat /srv/gimnas/fitxes/berta.txt
 echo &quot;intent de la Rita&quot; &gt;&gt; /srv/gimnas/fitxes/berta.txt
 exit</code></pre>
-      <img src="../img/caps4.webp" alt="Captura 4: Fitxes privades" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps4.png" alt="Captura 4: Fitxes privades" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 4: PEL</strong></p>
 
       <h3>5.6. Nivell 5: Permisos dels directoris</h3>
@@ -1249,7 +1249,7 @@ su - berta
 touch /srv/gimnas/rutines/intrus.txt
 ls /srv/gimnas/rutines
 exit</code></pre>
-      <img src="../img/caps5.webp" alt="Captura 5: Permisos dels directoris" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps5.png" alt="Captura 5: Permisos dels directoris" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 5: CRUSH</strong></p>
 
       <h3>5.7. Nivell 6: El terminal de la Rita</h3>
@@ -1270,7 +1270,7 @@ echo $SALA
 entreno
 cat ~/sortides.txt
 exit</code></pre>
-      <img src="../img/caps6.webp" alt="Captura 6: El terminal de la Rita" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps6.png" alt="Captura 6: El terminal de la Rita" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 6: BRO</strong></p>
 
       <h3>5.8. Nivell 7: Plantilles i configuració global</h3>
@@ -1289,7 +1289,7 @@ echo $GIMNAS
 ls ~
 horari
 exit</code></pre>
-      <img src="../img/caps7.webp" alt="Captura 7: Plantilles i configuració global" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps7.png" alt="Captura 7: Plantilles i configuració global" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 7: I</strong></p>
 
       <h3>5.9. Nivell 8: Altes amb un script</h3>
@@ -1315,7 +1315,7 @@ exit
 sudo useradd -m -s /bin/bash -G socis,prova bru
 id bru
 sudo passwd -S bru</code></pre>
-      <img src="../img/caps8.webp" alt="Captura 8: Altes amb un script" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps8.png" alt="Captura 8: Altes amb un script" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 8: NO</strong></p>
 
       <h3>5.10. Nivell 9: La Berta passa a ser monitora</h3>
@@ -1339,7 +1339,7 @@ wc -l /srv/gimnas/fitxes/nil.txt
 exit
 sudo gpasswd -d duna prova
 id duna</code></pre>
-      <img src="../img/caps9.webp" alt="Captura 9: La Berta passa a ser monitora" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps9.png" alt="Captura 9: La Berta passa a ser monitora" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 9: LI</strong></p>
 
       <h3>5.11. Nivell 10: Canvi de nom del Nil</h3>
@@ -1364,7 +1364,7 @@ exit
 id nilprat
 getent passwd nilprat
 ls -l /srv/gimnas/fitxes</code></pre>
-      <img src="../img/caps10.webp" alt="Captura 10: Canvi de nom del Nil" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps10.png" alt="Captura 10: Canvi de nom del Nil" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p><strong>Clau 10: DIGUIS</strong></p>
 
       <h3>5.12. Nivell 11: Bloquejos i baixes</h3>
@@ -1378,7 +1378,7 @@ sudo usermod -U pol
 sudo passwd -S pol
 sudo userdel bru
 ls -l /home</code></pre>
-      <img src="../img/caps11.webp" alt="Captura 11: Bloquejos i baixes" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps11.png" alt="Captura 11: Bloquejos i baixes" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p>Hem eliminat manualment el directori del Bru, el compte i directori de la Duna amb userdel -r i el grup prova. L’avís sobre el correu local de la Duna no ha impedit eliminar el seu directori.</p>
       <pre><code>sudo rm -r /home/bru
 sudo userdel -r duna
@@ -1393,7 +1393,7 @@ sudo bash ~/porta.sh 11</code></pre>
       <pre><code>sudo bash ~/porta.sh final</code></pre>
       <p>Hem obtingut les onze claus en ordre. Inicialment ha aparegut un error de base64; després de corregir la variable M3 de l'script, hem tornat a executar la porta final i s'ha mostrat el missatge de l'última missió.</p>
       <p><strong>HO FAIG TOT PEL CRUSH BRO I NO LI DIGUIS RES</strong></p>
-      <img src="../img/caps12.webp" alt="Captura 12: les onze claus, usuari, màquina, data i missió final" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
+      <img src="../img/caps12.png" alt="Captura 12: les onze claus, usuari, màquina, data i missió final" style="max-width: 650px; width: 100%; height: auto; display: block; margin: 20px auto;">
       <p>L'última missió demana enviar la captura final per correu, amb les onze claus separades per espais com a assumpte i el nostre nom al cos del missatge.</p>
       <h3>5.14. Conclusions</h3>
       <p>Hem après a crear, modificar, bloquejar i eliminar usuaris i grups, gestionar permisos i propietaris, configurar Bash i les plantilles dels nous usuaris i automatitzar les altes. Hem superat els onze nivells i obtingut totes les claus.</p>
